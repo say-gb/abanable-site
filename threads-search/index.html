@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Threads Keyword Search Demo | ABANABLE / TheAble</title>
-  <meta name="description" content="Demo page for Meta App Review of threads_basic and threads_keyword_search. No app secret is stored in this static page.">
+  <title>Threads API demo | ABANABLE / TheAble</title>
+  <meta name="description" content="Demo page for Meta App Review of threads_basic, threads_keyword_search, threads_profile_discovery, threads_manage_mentions, and threads_delete. No app secret is stored in this static page.">
   <style>
     :root {
       --ink: #1f1b2e;
@@ -33,6 +33,7 @@
     .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--purple); font-weight: 700; }
     h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.25; margin: 10px 0 12px; letter-spacing: -0.02em; }
     h2 { font-size: 22px; margin: 0 0 12px; }
+    h3 { font-size: 18px; margin: 0 0 8px; }
     p, li { color: var(--muted); }
     .card {
       background: var(--card);
@@ -59,6 +60,7 @@
       gap: 8px;
     }
     button.secondary, .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    button.danger { background: var(--accent); }
     button:hover, .btn:hover { background: var(--accent); color: #fff; }
     button:disabled { opacity: .55; cursor: not-allowed; }
     label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; color: var(--ink); }
@@ -89,7 +91,15 @@
       border-radius: 8px;
       padding: 14px;
     }
+    .post-top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
     .post .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .post .text { white-space: pre-wrap; word-break: break-word; }
+    .draft {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--warn);
+    }
     .lang-toggle { float: right; display: flex; gap: 8px; }
     .lang-toggle button { padding: 8px 12px; min-height: 36px; font-size: 13px; background: #fff; color: var(--ink); border: 1px solid var(--line); }
     .lang-toggle button[aria-pressed="true"] { background: var(--purple); color: #fff; border-color: var(--purple); }
@@ -101,6 +111,30 @@
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: #efeaf8; padding: 1px 5px; border-radius: 3px; }
     a { color: var(--purple); }
     .hidden { display: none !important; }
+    [hidden] { display: none !important; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+    .tabs button { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .tabs button[aria-selected="true"] { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .perms { list-style: none; padding: 0; margin: 8px 0 0; }
+    .perms li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+    .perm-note { color: var(--muted); margin-left: 8px; }
+    .perm.granted .perm-note { color: var(--ok); }
+    .perm.denied .perm-note { color: var(--accent); }
+    .profile-head { display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-top: 16px; }
+    .profile-head img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #efeaf8; flex: none; }
+    .profile-head p { margin: 2px 0; }
+    .modal-back {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 27, 46, .5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+    .modal { background: #fff; border-radius: 8px; max-width: 520px; width: 100%; padding: 20px; border: 1px solid var(--line); }
+    .modal .quote { background: var(--card); border-radius: 6px; padding: 10px 12px; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -110,18 +144,18 @@
       <button type="button" id="lang-ko" aria-pressed="false">한국어</button>
     </div>
     <div class="eyebrow">Meta App Review demo · gb-threads-auto</div>
-    <h1 class="en">Threads Keyword Search demo</h1>
-    <h1 class="ko">Threads 키워드 검색 데모</h1>
-    <p class="en">This static page demonstrates <code>threads_basic</code> and <code>threads_keyword_search</code> for Meta App Review. App secrets are never embedded here.</p>
-    <p class="ko">이 정적 페이지는 Meta App Review용으로 <code>threads_basic</code>과 <code>threads_keyword_search</code> 사용을 보여줍니다. 앱 시크릿은 이 페이지에 넣지 않습니다.</p>
+    <h1 class="en">Threads API demo</h1>
+    <h1 class="ko">Threads API 데모</h1>
+    <p class="en">This static page demonstrates <code>threads_basic</code>, <code>threads_keyword_search</code>, <code>threads_profile_discovery</code>, <code>threads_manage_mentions</code>, and <code>threads_delete</code> for Meta App Review. App secrets are never embedded here. Nothing is posted, replied to, or deleted unless you confirm that one action.</p>
+    <p class="ko">이 정적 페이지는 Meta App Review용으로 <code>threads_basic</code>, <code>threads_keyword_search</code>, <code>threads_profile_discovery</code>, <code>threads_manage_mentions</code>, <code>threads_delete</code> 사용을 보여줍니다. 앱 시크릿은 이 페이지에 넣지 않습니다. 게시·답글·삭제는 해당 항목을 직접 확인하기 전에는 일어나지 않습니다.</p>
   </header>
 
   <main>
     <section class="card" id="privacy">
       <h2 class="en">Privacy &amp; data use</h2>
       <h2 class="ko">개인정보·데이터 이용</h2>
-      <p class="en">Operator: TheAble Corp. (주식회사 더에이블), Republic of Korea. Purpose: help our marketing operators discover public Threads posts about food retail / distribution topics so we can research conversation themes. We request only <code>threads_basic</code> and <code>threads_keyword_search</code>. Access tokens are short-lived and are not stored in browser localStorage by default. Search queries and returned public post metadata are processed to display results on this page; we do not sell this data. Contact: <a href="mailto:kj@abanable.com">kj@abanable.com</a>.</p>
-      <p class="ko">운영: 주식회사 더에이블(TheAble Corp., 대한민국). 목적: 식품 유통·소매 관련 공개 Threads 글을 찾아 대화 주제를 파악하기 위함입니다. 요청 권한은 <code>threads_basic</code>, <code>threads_keyword_search</code>뿐입니다. 액세스 토큰은 단기이며 기본적으로 localStorage에 저장하지 않습니다. 검색어와 공개 글 메타데이터는 결과 표시에만 쓰이며 판매하지 않습니다. 문의: <a href="mailto:kj@abanable.com">kj@abanable.com</a>.</p>
+      <p class="en">Operator: TheAble Corp. (주식회사 더에이블), Republic of Korea. Purpose: an internal tool for the owner of one Threads account about food retail, price tags, and unit prices. Keyword search and public-profile lookup read public posts so the owner can compare accounts in the same topic. Mentions are read so missed mentions can be found. A post is deleted only when the owner selects that post and confirms it. We request <code>threads_basic</code>, <code>threads_keyword_search</code>, <code>threads_profile_discovery</code>, <code>threads_manage_mentions</code>, and <code>threads_delete</code>. The access token stays in memory for this tab only. It is not written to localStorage or the page address. We do not sell this data. Contact: <a href="mailto:kj@abanable.com">kj@abanable.com</a>.</p>
+      <p class="ko">운영: 주식회사 더에이블(TheAble Corp., 대한민국). 목적: 식품 유통·가격표·단위가격을 다루는 Threads 계정 소유자 한 사람의 내부 도구입니다. 키워드 검색과 공개 프로필 조회로 같은 주제의 공개 글을 비교하고, 언급 목록으로 놓친 언급을 확인합니다. 글 삭제는 소유자가 그 글을 고르고 확인한 뒤에만 합니다. 요청 권한은 <code>threads_basic</code>, <code>threads_keyword_search</code>, <code>threads_profile_discovery</code>, <code>threads_manage_mentions</code>, <code>threads_delete</code>입니다. 액세스 토큰은 이 탭의 메모리에만 있고 localStorage나 주소창에는 쓰지 않습니다. 데이터는 판매하지 않습니다. 문의: <a href="mailto:kj@abanable.com">kj@abanable.com</a>.</p>
     </section>
 
     <section class="card" id="login">
@@ -130,18 +164,25 @@
       <p class="en">Starts OAuth at Threads and returns an authorization <code>code</code> to this page. Production Redirect URI (must match Meta App Dashboard → Threads settings exactly):</p>
       <p class="ko">Threads OAuth를 시작하고 이 페이지로 인가 <code>code</code>를 돌려받습니다. 프로덕션 Redirect URI(Meta 앱 대시보드 Threads 설정과 일치해야 함):</p>
       <p><code id="redirect-uri-display"></code></p>
+      <p class="en">Scope requested on the Threads consent screen:</p>
+      <p class="ko">Threads 동의 화면에서 요청하는 scope:</p>
+      <p><code id="scope-display"></code></p>
       <div class="actions">
         <button type="button" id="btn-login">Log in with Threads</button>
         <button type="button" class="secondary" id="btn-clear">Clear session</button>
       </div>
       <p id="auth-status" class="status warn" style="margin-top:14px"></p>
+      <div id="perm-panel" class="hidden">
+        <p><strong class="en">Permissions on this token</strong><strong class="ko">이 토큰의 권한</strong></p>
+        <ul id="perm-list" class="perms"></ul>
+      </div>
     </section>
 
     <section class="card" id="token-exchange">
       <h2 class="en">2. Exchange code for access token</h2>
       <h2 class="ko">2. code를 액세스 토큰으로 교환</h2>
-      <p class="en"><strong>Recommended (production / App Review):</strong> a tiny serverless backend (e.g. Cloudflare Worker) holds the App Secret, exchanges <code>code</code> via <code>POST https://graph.threads.net/oauth/access_token</code>, and returns a short-lived user token to this page over HTTPS. Set the worker URL below.</p>
-      <p class="ko"><strong>권장(실제·심사):</strong> Cloudflare Worker 같은 작은 서버리스가 App Secret을 보관하고 <code>POST https://graph.threads.net/oauth/access_token</code>으로 code를 교환한 뒤 단기 토큰만 이 페이지에 돌려줍니다. Worker URL을 아래에 넣으세요.</p>
+      <p class="en"><strong>Recommended (production / App Review):</strong> a tiny serverless backend (e.g. Cloudflare Worker) holds the App Secret, exchanges <code>code</code> via <code>POST https://graph.threads.net/oauth/access_token</code>, and returns a short-lived user token to this page over HTTPS. Set the worker URL below. Calls then use <code>Authorization: Bearer</code> so the token is not placed in a URL.</p>
+      <p class="ko"><strong>권장(실제·심사):</strong> Cloudflare Worker 같은 작은 서버리스가 App Secret을 보관하고 <code>POST https://graph.threads.net/oauth/access_token</code>으로 code를 교환한 뒤 단기 토큰만 이 페이지에 돌려줍니다. Worker URL을 아래에 넣으세요. 이후 호출은 <code>Authorization: Bearer</code>를 써서 토큰을 URL에 넣지 않습니다.</p>
       <label for="api-base"><span class="en">Token / search API base (optional)</span><span class="ko">토큰·검색 API 베이스 (선택)</span></label>
       <input id="api-base" type="text" placeholder="https://threads-oauth.example.workers.dev" autocomplete="off">
       <div class="actions">
@@ -157,11 +198,18 @@
       </div>
     </section>
 
-    <section class="card" id="search">
-      <h2 class="en">3. Keyword search</h2>
-      <h2 class="ko">3. 키워드 검색</h2>
-      <p class="en">Calls <code>GET https://graph.threads.net/v1.0/keyword_search</code> with <code>q</code>, <code>search_type=RECENT</code>, and the user access token. Until Advanced Access is approved, results may be limited to the authenticated user's own posts.</p>
-      <p class="ko"><code>GET https://graph.threads.net/v1.0/keyword_search</code>를 <code>q</code>, <code>search_type=RECENT</code>, 사용자 토큰으로 호출합니다. Advanced Access 승인 전에는 로그인한 사용자 본인 글로 결과가 제한될 수 있습니다.</p>
+    <div class="tabs" role="tablist" aria-label="Demo sections">
+      <button type="button" role="tab" id="tab-search" aria-selected="true" aria-controls="search">Keyword search<span class="ko"> · 키워드 검색</span></button>
+      <button type="button" role="tab" id="tab-profile" aria-selected="false" aria-controls="profile">Public profile<span class="ko"> · 공개 프로필</span></button>
+      <button type="button" role="tab" id="tab-mentions" aria-selected="false" aria-controls="mentions">Mentions<span class="ko"> · 언급</span></button>
+      <button type="button" role="tab" id="tab-posts" aria-selected="false" aria-controls="posts">My posts<span class="ko"> · 내 글</span></button>
+    </div>
+
+    <section class="card" id="search" role="tabpanel" aria-labelledby="tab-search">
+      <h2 class="en">Keyword search</h2>
+      <h2 class="ko">키워드 검색</h2>
+      <p class="en">Calls <code>GET /v1.0/keyword_search</code> with <code>q</code>, <code>search_type=RECENT</code>, and the user access token. Permission: <code>threads_keyword_search</code>. Until Advanced Access is approved, results may be limited to the authenticated user's own posts.</p>
+      <p class="ko"><code>GET /v1.0/keyword_search</code>를 <code>q</code>, <code>search_type=RECENT</code>, 사용자 토큰으로 호출합니다. 권한: <code>threads_keyword_search</code>. Advanced Access 승인 전에는 로그인한 사용자 본인 글로 결과가 제한될 수 있습니다.</p>
       <label for="keyword"><span class="en">Keyword</span><span class="ko">키워드</span></label>
       <input id="keyword" type="text" value="식품" maxlength="50">
       <div class="actions">
@@ -171,25 +219,76 @@
       <div id="results" class="results" aria-live="polite"></div>
     </section>
 
+    <section class="card" id="profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+      <h2 class="en">Public profile</h2>
+      <h2 class="ko">공개 프로필</h2>
+      <p class="en">Calls <code>GET /v1.0/profile_lookup</code> and, when you click <strong>Recent posts</strong>, <code>GET /v1.0/profile_posts</code>. Permission: <code>threads_profile_discovery</code> (plus <code>threads_basic</code>). Before Advanced Access, only the official accounts @meta, @threads, @instagram, and @facebook can be looked up. Only public profiles with at least 100 followers are returned. One username at a time. Read-only.</p>
+      <p class="ko"><code>GET /v1.0/profile_lookup</code>을 호출하고, <strong>Recent posts</strong>를 누르면 <code>GET /v1.0/profile_posts</code>를 호출합니다. 권한: <code>threads_profile_discovery</code>(및 <code>threads_basic</code>). Advanced Access 전에는 @meta, @threads, @instagram, @facebook만 조회됩니다. 팔로워 100명 이상인 공개 프로필만 반환됩니다. 한 번에 사용자 이름 하나. 읽기 전용입니다.</p>
+      <label for="profile-username">Public profile</label>
+      <input id="profile-username" type="text" value="meta" maxlength="30" autocomplete="off" spellcheck="false">
+      <div class="actions">
+        <button type="button" id="btn-lookup" disabled>Look up</button>
+        <button type="button" class="secondary" id="btn-recent" disabled>Recent posts</button>
+      </div>
+      <p id="profile-status" class="status" style="margin-top:14px"></p>
+      <div id="profile-result"></div>
+      <div id="profile-posts" class="results" aria-live="polite"></div>
+      <p id="profile-draft" class="draft hidden">Draft, waiting for owner approval</p>
+      <p class="en">Used to compare public accounts in the same topic and to draft replies. Nothing is posted without the owner's approval.</p>
+      <p class="ko">같은 주제의 공개 계정을 비교하고 답글 초안을 살피는 용도입니다. 소유자가 승인하기 전에는 아무것도 게시되지 않습니다.</p>
+    </section>
+
+    <section class="card" id="mentions" role="tabpanel" aria-labelledby="tab-mentions" hidden>
+      <h2 class="en">Mentions</h2>
+      <h2 class="ko">언급</h2>
+      <p class="en">Calls <code>GET /v1.0/me/mentions?fields=id,username,text,timestamp,permalink</code>. Permission: <code>threads_manage_mentions</code>. Read-only: this page does not publish replies. Before Advanced Access, only mentions made by a Threads tester on this app are returned. Posts from private accounts are not returned. An empty list at that stage is expected if no tester has mentioned the account.</p>
+      <p class="ko"><code>GET /v1.0/me/mentions?fields=id,username,text,timestamp,permalink</code>를 호출합니다. 권한: <code>threads_manage_mentions</code>. 읽기 전용이며 이 페이지는 답글을 게시하지 않습니다. Advanced Access 전에는 이 앱의 Threads tester가 남긴 언급만 반환됩니다. 비공개 계정의 글은 반환되지 않습니다. tester 언급이 없으면 빈 목록이 정상입니다.</p>
+      <div class="actions">
+        <button type="button" id="btn-mentions" disabled>Mentions</button>
+      </div>
+      <p id="mentions-status" class="status" style="margin-top:14px"></p>
+      <div id="mentions-results" class="results" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="posts" role="tabpanel" aria-labelledby="tab-posts" hidden>
+      <h2 class="en">My posts</h2>
+      <h2 class="ko">내 글</h2>
+      <p class="en">Lists the signed-in account's own recent posts with <code>GET /v1.0/me/threads</code> (<code>threads_basic</code>). <strong>Delete</strong> sends <code>DELETE /v1.0/{threads-media-id}</code> only after you confirm that post in the dialog. Permission: <code>threads_delete</code>. One post at a time. No bulk delete. Deletion is permanent. The browser cannot call DELETE on graph.threads.net directly (the CORS preflight is rejected), so delete uses the API base above as a proxy. Limit: 100 deletes per day per account.</p>
+      <p class="ko">로그인한 계정의 최근 글을 <code>GET /v1.0/me/threads</code>(<code>threads_basic</code>)로 가져옵니다. <strong>Delete</strong>는 대화상자에서 그 글을 확인한 뒤에만 <code>DELETE /v1.0/{threads-media-id}</code>를 보냅니다. 권한: <code>threads_delete</code>. 한 번에 글 하나이며 일괄 삭제는 없습니다. 삭제는 되돌릴 수 없습니다. 브라우저는 graph.threads.net DELETE를 CORS 때문에 직접 호출하지 못하므로, 삭제는 위의 API 베이스(프록시)를 사용합니다. 계정당 하루 100건 제한입니다.</p>
+      <div class="actions">
+        <button type="button" id="btn-my-posts" disabled>My posts</button>
+      </div>
+      <p id="posts-status" class="status" style="margin-top:14px"></p>
+      <div id="posts-results" class="results" aria-live="polite"></div>
+    </section>
+
     <section class="card">
       <h2 class="en">Reviewer notes</h2>
       <h2 class="ko">검수자 안내</h2>
       <ol class="en">
-        <li>Open this page on desktop.</li>
-        <li>Click <strong>Log in with Threads</strong> and approve <code>threads_basic</code> + <code>threads_keyword_search</code>.</li>
-        <li>If a backend URL is configured, click <strong>Exchange code via backend</strong>. Otherwise paste a short-lived token from Graph API Explorer for the same app.</li>
-        <li>Enter a Korean food-retail keyword (e.g. <code>식품</code>, <code>마트</code>) and click <strong>Search</strong>.</li>
-        <li>Confirm public (or own) posts render below.</li>
+        <li>Open this page on desktop: <code>https://abanable.com/threads-search/</code>.</li>
+        <li>Click <strong>Log in with Threads</strong> and approve <code>threads_basic</code>, <code>threads_keyword_search</code>, <code>threads_profile_discovery</code>, <code>threads_manage_mentions</code>, and <code>threads_delete</code>.</li>
+        <li>If a backend URL is configured, click <strong>Exchange code via backend</strong>. Otherwise paste a short-lived token from Graph API Explorer for app <code>gb-threads-auto</code> into <strong>Short-lived access token</strong>.</li>
+        <li>Confirm the signed-in username and the permissions list. No token is shown.</li>
+        <li>Keyword search: enter a food-retail keyword (e.g. <code>식품</code>) and click <strong>Search</strong>.</li>
+        <li>Public profile: enter a username such as <code>meta</code> and click <strong>Look up</strong> (<code>GET /profile_lookup</code>). Then click <strong>Recent posts</strong> (<code>GET /profile_posts</code>).</li>
+        <li>Mentions: open the <strong>Mentions</strong> tab (<code>GET /me/mentions</code>). Open a permalink to view the conversation on Threads. Reply text on this page is a draft label only.</li>
+        <li>My posts: open the <strong>My posts</strong> tab. Choose one test post, click <strong>Delete</strong>, and confirm <strong>Delete this post?</strong>. The page shows <code>success: true</code> and <code>deleted_id</code>. Use only a test post. Delete requires the API base proxy.</li>
       </ol>
       <ol class="ko">
-        <li>데스크톱에서 이 페이지를 엽니다.</li>
-        <li><strong>Log in with Threads</strong>를 눌러 <code>threads_basic</code> + <code>threads_keyword_search</code>를 허용합니다.</li>
-        <li>백엔드 URL이 있으면 <strong>Exchange code via backend</strong>를 누릅니다. 없으면 같은 앱의 Graph API Explorer 단기 토큰을 붙여넣습니다.</li>
-        <li>식품 유통 관련 한국어 키워드(예: <code>식품</code>, <code>마트</code>)를 넣고 <strong>Search</strong>를 누릅니다.</li>
-        <li>아래에 공개 글(또는 본인 글)이 표시되는지 확인합니다.</li>
+        <li>데스크톱에서 <code>https://abanable.com/threads-search/</code> 를 엽니다.</li>
+        <li><strong>Log in with Threads</strong>를 눌러 <code>threads_basic</code>, <code>threads_keyword_search</code>, <code>threads_profile_discovery</code>, <code>threads_manage_mentions</code>, <code>threads_delete</code>를 허용합니다.</li>
+        <li>백엔드 URL이 있으면 <strong>Exchange code via backend</strong>를 누릅니다. 없으면 앱 <code>gb-threads-auto</code>의 Graph API Explorer 단기 토큰을 <strong>Short-lived access token</strong>에 붙여넣습니다.</li>
+        <li>로그인한 사용자 이름과 권한 목록을 확인합니다. 토큰은 표시하지 않습니다.</li>
+        <li>키워드 검색: <code>식품</code> 같은 키워드를 넣고 <strong>Search</strong>를 누릅니다.</li>
+        <li>공개 프로필: <code>meta</code> 같은 사용자 이름을 넣고 <strong>Look up</strong>(<code>GET /profile_lookup</code>)을 누릅니다. 이어서 <strong>Recent posts</strong>(<code>GET /profile_posts</code>)를 누릅니다.</li>
+        <li>언급: <strong>Mentions</strong> 탭(<code>GET /me/mentions</code>)을 엽니다. 퍼머링크로 Threads에서 대화를 봅니다. 이 페이지의 답글 문구는 초안 표시일 뿐입니다.</li>
+        <li>내 글: <strong>My posts</strong> 탭을 엽니다. 테스트 글 하나를 고르고 <strong>Delete</strong>를 누른 뒤 <strong>Delete this post?</strong>를 확인합니다. <code>success: true</code>와 <code>deleted_id</code>가 표시됩니다. 테스트 글만 사용합니다. 삭제는 API 베이스 프록시가 필요합니다.</li>
       </ol>
       <p class="en">App: <code>gb-threads-auto</code> (Meta app <code>864641073136471</code>, Threads app id <code>1351777677029933</code>).</p>
       <p class="ko">앱: <code>gb-threads-auto</code> (Meta 앱 <code>864641073136471</code>, Threads 앱 ID <code>1351777677029933</code>).</p>
+      <p class="en">Backend proxy, if used, must accept <code>Authorization: Bearer</code> from <code>https://abanable.com</code> only and must not log the token. Routes the page calls: <code>POST /exchange</code>, <code>GET /me</code>, <code>GET /keyword_search</code>, <code>GET /profile_lookup</code>, <code>GET /profile_posts</code>, <code>GET /me/mentions</code>, <code>GET /me/threads</code>, <code>DELETE /{threads-media-id}</code>, and optionally <code>GET /debug_token</code> (return scopes only). Allow the <code>DELETE</code> method in CORS. The App Secret stays on the server.</p>
+      <p class="ko">백엔드를 쓰면 <code>https://abanable.com</code>에서 온 <code>Authorization: Bearer</code>만 받고 토큰을 로그에 남기지 않아야 합니다. 이 페이지가 호출하는 경로: <code>POST /exchange</code>, <code>GET /me</code>, <code>GET /keyword_search</code>, <code>GET /profile_lookup</code>, <code>GET /profile_posts</code>, <code>GET /me/mentions</code>, <code>GET /me/threads</code>, <code>DELETE /{threads-media-id}</code>, 선택적으로 <code>GET /debug_token</code>(scope만 반환). CORS에 <code>DELETE</code>를 허용합니다. App Secret은 서버에만 둡니다.</p>
     </section>
   </main>
 
@@ -197,28 +296,52 @@
     <p>© TheAble Corp. · Demo only for Meta App Review · <a href="/">Back to abanable.com</a></p>
   </footer>
 
+  <div id="delete-modal" class="modal-back hidden" role="dialog" aria-modal="true" aria-labelledby="delete-title" hidden>
+    <div class="modal">
+      <h3 id="delete-title">Delete this post?</h3>
+      <p id="delete-meta" class="meta"></p>
+      <p id="delete-which" class="quote"></p>
+      <p class="en">This cannot be undone. Only the post named above is deleted.</p>
+      <p class="ko">되돌릴 수 없습니다. 위에 적힌 그 글만 삭제됩니다.</p>
+      <div class="actions">
+        <button type="button" class="secondary" id="delete-cancel">Cancel</button>
+        <button type="button" class="danger" id="delete-confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <script>
   (function () {
     var THREADS_APP_ID = '1351777677029933';
     var GRAPH = 'https://graph.threads.net/v1.0';
     var OAUTH = 'https://threads.net/oauth/authorize';
-    // Meta docs also document threads.com; threads.net is the classic endpoint used by this app.
-
-    // Production Redirect URI registered in Meta Threads settings.
-    // Always use this exact value (not localhost) so OAuth matches App Dashboard.
+    // Current Meta docs illustrate graph.threads.com and threads.com.
+    // This app's registered flow uses graph.threads.net and threads.net.
+    var SCOPE = 'threads_basic,threads_keyword_search,threads_profile_discovery,threads_manage_mentions,threads_delete';
+    var SCOPES = SCOPE.split(',');
     var redirectUri = 'https://abanable.com/threads-search/';
 
     document.getElementById('redirect-uri-display').textContent = redirectUri;
+    document.getElementById('scope-display').textContent = SCOPE;
 
     var state = {
       code: null,
-      token: null
+      token: null,
+      me: null,
+      lookupUser: null,
+      deleting: false
     };
+    var permState = {};
 
     function $(id) { return document.getElementById(id); }
     function setStatus(el, text, kind) {
-      el.textContent = text;
+      el.textContent = redact(text);
       el.className = 'status' + (kind ? ' ' + kind : '');
+    }
+    function redact(text) {
+      var s = String(text == null ? '' : text);
+      if (state.token && s.indexOf(state.token) !== -1) s = s.split(state.token).join('[token]');
+      return s;
     }
 
     function setLang(lang) {
@@ -234,8 +357,51 @@
       if (saved === 'ko') setLang('ko');
     } catch (e) {}
 
-    function enableSearch(on) {
+    function enableActions(on) {
       $('btn-search').disabled = !on;
+      $('btn-lookup').disabled = !on;
+      $('btn-mentions').disabled = !on;
+      $('btn-my-posts').disabled = !on;
+      if (!on) $('btn-recent').disabled = true;
+    }
+
+    function renderPerms() {
+      var ul = $('perm-list');
+      ul.innerHTML = '';
+      SCOPES.forEach(function (name) {
+        var st = permState[name] || { state: 'requested', note: 'Requested at login' };
+        var li = document.createElement('li');
+        li.className = 'perm ' + st.state;
+        var code = document.createElement('code');
+        code.textContent = name;
+        var note = document.createElement('span');
+        note.className = 'perm-note';
+        note.textContent = st.note;
+        li.appendChild(code);
+        li.appendChild(note);
+        ul.appendChild(li);
+      });
+      $('perm-panel').classList.remove('hidden');
+    }
+
+    function markRequested() {
+      SCOPES.forEach(function (name) {
+        permState[name] = { state: 'requested', note: 'Requested at login' };
+      });
+      renderPerms();
+    }
+
+    function grantPerm(name, note) {
+      permState[name] = { state: 'granted', note: note };
+      renderPerms();
+    }
+
+    function notePermFailure(name, err) {
+      var m = (err && err.message) ? err.message : '';
+      if (/permission|scope|does not have|not authorized|not allowed|#200|#10/i.test(m)) {
+        permState[name] = { state: 'denied', note: 'Not granted — ' + m.slice(0, 160) };
+        renderPerms();
+      }
     }
 
     function readQuery() {
@@ -251,36 +417,168 @@
         return;
       }
       if (code) {
-        state.code = code;
-        setStatus($('auth-status'), 'Authorization code received. Next: exchange via backend, or paste a short-lived token.\ncode=' + code.slice(0, 12) + '…', 'ok');
-        // Clean URL so refresh does not re-process
+        state.code = code.replace(/#_$/, '');
+        setStatus($('auth-status'), 'Authorization code received. Next: exchange via backend, or paste a short-lived token.\ncode=' + state.code.slice(0, 12) + '…', 'ok');
         history.replaceState({}, '', window.location.pathname);
       } else {
         setStatus($('auth-status'), 'Not logged in yet. Click “Log in with Threads”.', 'warn');
       }
     }
 
+    function showTab(name) {
+      ['search', 'profile', 'mentions', 'posts'].forEach(function (id) {
+        var on = id === name;
+        $('tab-' + id).setAttribute('aria-selected', on ? 'true' : 'false');
+        $(id).hidden = !on;
+      });
+    }
+    $('tab-search').addEventListener('click', function () { showTab('search'); });
+    $('tab-profile').addEventListener('click', function () { showTab('profile'); });
+    $('tab-mentions').addEventListener('click', function () {
+      showTab('mentions');
+      if (state.token) loadMentions();
+    });
+    $('tab-posts').addEventListener('click', function () {
+      showTab('posts');
+      if (state.token) loadMyPosts();
+    });
+
     $('btn-login').addEventListener('click', function () {
       var url = OAUTH
         + '?client_id=' + encodeURIComponent(THREADS_APP_ID)
         + '&redirect_uri=' + encodeURIComponent(redirectUri)
-        + '&scope=' + encodeURIComponent('threads_basic,threads_keyword_search')
+        + '&scope=' + encodeURIComponent(SCOPE)
         + '&response_type=code';
       window.location.href = url;
     });
 
+    function clearResults() {
+      $('results').innerHTML = '';
+      $('profile-result').innerHTML = '';
+      $('profile-posts').innerHTML = '';
+      $('mentions-results').innerHTML = '';
+      $('posts-results').innerHTML = '';
+      $('profile-draft').classList.add('hidden');
+      $('btn-recent').disabled = true;
+      state.lookupUser = null;
+      closeDeleteModal(false);
+    }
+
     $('btn-clear').addEventListener('click', function () {
       state.code = null;
       state.token = null;
+      state.me = null;
+      state.deleting = false;
+      permState = {};
       $('manual-token').value = '';
-      $('results').innerHTML = '';
-      enableSearch(false);
+      $('perm-panel').classList.add('hidden');
+      $('perm-list').innerHTML = '';
+      clearResults();
+      enableActions(false);
       setStatus($('auth-status'), 'Session cleared.', 'warn');
       setStatus($('search-status'), '', '');
+      setStatus($('profile-status'), '', '');
+      setStatus($('mentions-status'), '', '');
+      setStatus($('posts-status'), '', '');
     });
 
+    function apiBase() {
+      return $('api-base').value.trim().replace(/\/$/, '');
+    }
+
+    function errorMessage(data, status) {
+      if (data && data.error && typeof data.error === 'object') {
+        return data.error.message || data.error.error_user_msg || ('HTTP ' + status);
+      }
+      if (data && typeof data.error === 'string') return data.error;
+      if (data && data.error_message) return data.error_message;
+      if (data && data.message) return data.message;
+      return 'HTTP ' + status;
+    }
+
+    function qs(params) {
+      return Object.keys(params).filter(function (k) {
+        return params[k] != null && params[k] !== '';
+      }).map(function (k) {
+        return encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k]));
+      }).join('&');
+    }
+
+    // Direct Graph GETs must send access_token as a query parameter: a browser
+    // preflight for Authorization or DELETE is rejected by graph.threads.net.
+    // The token is still kept out of the address bar, storage, and logs.
+    // DELETE is never sent directly; it goes to the backend proxy.
+    async function apiCall(method, path, params) {
+      if (!state.token) throw new Error('No access token.');
+      var base = apiBase();
+      var query = qs(params || {});
+      if (base) {
+        var url = base + path + (query ? '?' + query : '');
+        var res = await fetch(url, {
+          method: method,
+          headers: { 'Authorization': 'Bearer ' + state.token },
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer'
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || (data && data.error)) {
+          var err = new Error(errorMessage(data, res.status));
+          err.payload = data;
+          throw err;
+        }
+        return data;
+      }
+      if (method !== 'GET') {
+        var blocked = new Error('Browser CORS blocks ' + method + ' ' + path + ' on graph.threads.net. Set the API base so the backend proxies it. The token is not sent until that proxy is set.');
+        blocked.cors = true;
+        throw blocked;
+      }
+      var direct = GRAPH + path + '?' + (query ? query + '&' : '') + 'access_token=' + encodeURIComponent(state.token);
+      var res2 = await fetch(direct, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      var data2 = await res2.json().catch(function () { return {}; });
+      if (!res2.ok || (data2 && data2.error)) {
+        var err2 = new Error(errorMessage(data2, res2.status));
+        err2.payload = data2;
+        throw err2;
+      }
+      return data2;
+    }
+
+    async function onToken(how) {
+      enableActions(true);
+      markRequested();
+      setStatus($('auth-status'), how + ' Checking threads_basic profile…', 'warn');
+      try {
+        var me = await apiCall('GET', '/me', { fields: 'id,username,name' });
+        state.me = me || {};
+        var who = state.me.username ? '@' + state.me.username : 'the account owner';
+        grantPerm('threads_basic', 'Granted — logged in as ' + who);
+        setStatus($('auth-status'), 'Logged in as ' + who + (state.me.id ? ' (id ' + state.me.id + ').' : '.'), 'ok');
+      } catch (e) {
+        notePermFailure('threads_basic', e);
+        setStatus($('auth-status'), how + ' Profile check failed: ' + e.message, 'err');
+      }
+      try {
+        var dbg = await apiCall('GET', '/debug_token', apiBase() ? {} : { input_token: state.token });
+        var scopes = dbg && dbg.data && dbg.data.scopes;
+        if (scopes && scopes.length) {
+          SCOPES.forEach(function (name) {
+            if (scopes.indexOf(name) !== -1) {
+              if (!permState[name] || permState[name].state !== 'granted') {
+                permState[name] = { state: 'granted', note: 'Granted on this token' };
+              }
+            } else if (!permState[name] || permState[name].state !== 'granted') {
+              permState[name] = { state: 'denied', note: 'Not granted on this token' };
+            }
+          });
+          renderPerms();
+        }
+      } catch (e) {}
+    }
+
     $('btn-exchange').addEventListener('click', async function () {
-      var base = $('api-base').value.trim().replace(/\/$/, '');
+      var base = apiBase();
       if (!base) {
         setStatus($('auth-status'), 'Set an API base URL first (Cloudflare Worker, etc.).', 'warn');
         return;
@@ -295,6 +593,8 @@
         var res = await fetch(base + '/exchange', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'omit',
+          cache: 'no-store',
           body: JSON.stringify({ code: state.code, redirect_uri: redirectUri })
         });
         var data = await res.json().catch(function () { return {}; });
@@ -302,27 +602,71 @@
           throw new Error(data.error || data.message || ('HTTP ' + res.status));
         }
         state.token = data.access_token;
-        enableSearch(true);
-        setStatus($('auth-status'), 'Token received from backend. You can search now.', 'ok');
-        try {
-          var me = await (await fetch(base + '/me', { headers: { 'Authorization': 'Bearer ' + state.token } })).json();
-          if (me && me.username) setStatus($('auth-status'), 'Token received from backend (threads_basic). Logged in as @' + me.username + ' (id ' + me.id + '). You can search now.', 'ok');
-        } catch (e2) {}
+        $('manual-token').value = '';
+        await onToken('Token received from backend.');
       } catch (e) {
-        setStatus($('auth-status'), 'Exchange failed: ' + e.message, 'err');
+        setStatus($('auth-status'), 'Exchange failed: ' + redact(e.message), 'err');
       }
     });
 
-    $('btn-use-token').addEventListener('click', function () {
+    $('btn-use-token').addEventListener('click', async function () {
       var t = $('manual-token').value.trim();
       if (!t) {
         setStatus($('auth-status'), 'Paste a short-lived user access token first.', 'warn');
         return;
       }
       state.token = t;
-      enableSearch(true);
-      setStatus($('auth-status'), 'Using pasted short-lived token (memory only).', 'ok');
+      $('manual-token').value = '';
+      await onToken('Using pasted short-lived token (memory only).');
     });
+
+    function renderCards(container, items, opts) {
+      container.innerHTML = '';
+      items.forEach(function (item) {
+        var el = document.createElement('article');
+        el.className = 'post';
+        var top = document.createElement('div');
+        top.className = 'post-top';
+        var body = document.createElement('div');
+        var meta = document.createElement('div');
+        meta.className = 'meta';
+        var user = item.username || (item.owner && item.owner.username) || 'unknown';
+        meta.appendChild(document.createTextNode('@' + user));
+        if (item.timestamp) meta.appendChild(document.createTextNode(' · ' + item.timestamp));
+        if (item.media_type) meta.appendChild(document.createTextNode(' · ' + item.media_type));
+        if (item.permalink && /^https:\/\//i.test(item.permalink)) {
+          meta.appendChild(document.createTextNode(' · '));
+          var a = document.createElement('a');
+          a.href = item.permalink;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = 'open';
+          meta.appendChild(a);
+        }
+        var text = document.createElement('div');
+        text.className = 'text';
+        text.textContent = item.text || item.caption || '(no text)';
+        body.appendChild(meta);
+        body.appendChild(text);
+        top.appendChild(body);
+        if (opts && opts.delete) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'danger';
+          btn.textContent = 'Delete';
+          btn.addEventListener('click', function () { deletePost(item, el); });
+          top.appendChild(btn);
+        }
+        el.appendChild(top);
+        if (opts && opts.draft) {
+          var draft = document.createElement('div');
+          draft.className = 'draft';
+          draft.textContent = 'Draft, waiting for owner approval';
+          el.appendChild(draft);
+        }
+        container.appendChild(el);
+      });
+    }
 
     $('btn-search').addEventListener('click', async function () {
       var q = $('keyword').value.trim();
@@ -334,53 +678,214 @@
         setStatus($('search-status'), 'No access token.', 'err');
         return;
       }
-      setStatus($('search-status'), 'Searching…', 'warn');
+      setStatus($('search-status'), 'Calling GET /v1.0/keyword_search …', 'warn');
       $('results').innerHTML = '';
-
-      var base = $('api-base').value.trim().replace(/\/$/, '');
+      var params = { q: q, search_type: 'RECENT' };
+      if (!apiBase()) params.limit = '10';
       try {
-        var data;
-        if (base) {
-          var res = await fetch(base + '/keyword_search?q=' + encodeURIComponent(q) + '&search_type=RECENT', {
-            headers: { 'Authorization': 'Bearer ' + state.token }
-          });
-          data = await res.json();
-          if (!res.ok) throw new Error((data.error && data.error.message) || data.message || ('HTTP ' + res.status));
-        } else {
-          // Direct browser call — works when Meta CORS allows; otherwise use the worker proxy.
-          var url = GRAPH + '/keyword_search?q=' + encodeURIComponent(q)
-            + '&search_type=RECENT&limit=10&access_token=' + encodeURIComponent(state.token);
-          var res2 = await fetch(url);
-          data = await res2.json();
-          if (!res2.ok || data.error) {
-            throw new Error((data.error && data.error.message) || ('HTTP ' + res2.status));
-          }
-        }
+        var data = await apiCall('GET', '/keyword_search', params);
         var items = data.data || [];
+        grantPerm('threads_keyword_search', 'Granted — keyword search completed');
         setStatus($('search-status'), 'Found ' + items.length + ' result(s).', items.length ? 'ok' : 'warn');
-        items.forEach(function (item) {
-          var el = document.createElement('article');
-          el.className = 'post';
-          var user = (item.username || (item.owner && item.owner.username) || 'unknown');
-          var text = item.text || item.caption || '(no text)';
-          var link = item.permalink || item.shortcode_permalink || '';
-          el.innerHTML = '<div class="meta">@' + escapeHtml(user)
-            + (item.timestamp ? ' · ' + escapeHtml(item.timestamp) : '')
-            + (link ? ' · <a href="' + escapeAttr(link) + '" target="_blank" rel="noopener">open</a>' : '')
-            + '</div><div>' + escapeHtml(text) + '</div>';
-          $('results').appendChild(el);
-        });
+        renderCards($('results'), items, {});
       } catch (e) {
+        notePermFailure('threads_keyword_search', e);
         setStatus($('search-status'), 'Search failed: ' + e.message + '\nIf this is a CORS error, set the API base to a Worker that proxies keyword_search.', 'err');
       }
     });
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, function (c) {
-        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-      });
+    function cleanUsername(raw) {
+      return String(raw || '').trim().replace(/^@+/, '');
     }
-    function escapeAttr(s) { return escapeHtml(s); }
+
+    function renderProfile(p) {
+      var box = $('profile-result');
+      box.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'profile-head';
+      if (p.profile_picture_url && /^https:\/\//.test(p.profile_picture_url)) {
+        var img = document.createElement('img');
+        img.alt = '';
+        img.referrerPolicy = 'no-referrer';
+        img.src = p.profile_picture_url;
+        head.appendChild(img);
+      }
+      var info = document.createElement('div');
+      var name = document.createElement('p');
+      var strong = document.createElement('strong');
+      strong.textContent = '@' + (p.username || state.lookupUser || '');
+      name.appendChild(strong);
+      if (p.name) name.appendChild(document.createTextNode(' · ' + p.name));
+      if (p.is_verified) name.appendChild(document.createTextNode(' · Verified'));
+      info.appendChild(name);
+      var bio = document.createElement('p');
+      bio.textContent = p.biography || p.threads_biography || '(no biography)';
+      info.appendChild(bio);
+      var followers = document.createElement('p');
+      var count = p.follower_count;
+      followers.textContent = 'Followers: ' + (typeof count === 'number' ? count.toLocaleString('en-US') : (count != null ? String(count) : '—'));
+      info.appendChild(followers);
+      head.appendChild(info);
+      box.appendChild(head);
+    }
+
+    $('profile-username').addEventListener('input', function () {
+      state.lookupUser = null;
+      $('btn-recent').disabled = true;
+    });
+
+    $('btn-lookup').addEventListener('click', async function () {
+      var username = cleanUsername($('profile-username').value);
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(username)) {
+        setStatus($('profile-status'), 'Enter one public username, such as meta.', 'warn');
+        return;
+      }
+      if (!state.token) {
+        setStatus($('profile-status'), 'No access token.', 'err');
+        return;
+      }
+      setStatus($('profile-status'), 'Calling GET /v1.0/profile_lookup?username=' + username + ' …', 'warn');
+      $('profile-result').innerHTML = '';
+      $('profile-posts').innerHTML = '';
+      $('profile-draft').classList.add('hidden');
+      $('btn-recent').disabled = true;
+      try {
+        var data = await apiCall('GET', '/profile_lookup', { username: username });
+        var profile = data.username ? data : (data.data || data);
+        state.lookupUser = username;
+        $('btn-recent').disabled = false;
+        grantPerm('threads_profile_discovery', 'Granted — profile lookup completed');
+        renderProfile(profile);
+        $('profile-draft').classList.remove('hidden');
+        setStatus($('profile-status'), 'GET /profile_lookup returned the public profile.', 'ok');
+      } catch (e) {
+        notePermFailure('threads_profile_discovery', e);
+        setStatus($('profile-status'), 'Look up failed: ' + e.message, 'err');
+      }
+    });
+
+    $('btn-recent').addEventListener('click', async function () {
+      var username = state.lookupUser;
+      if (!username) {
+        setStatus($('profile-status'), 'Look up a profile first.', 'warn');
+        return;
+      }
+      setStatus($('profile-status'), 'Calling GET /v1.0/profile_posts?username=' + username + ' …', 'warn');
+      $('profile-posts').innerHTML = '';
+      try {
+        var data = await apiCall('GET', '/profile_posts', {
+          username: username,
+          fields: 'id,media_type,permalink,username,text,timestamp',
+          limit: '10'
+        });
+        var items = data.data || [];
+        grantPerm('threads_profile_discovery', 'Granted — profile lookup completed');
+        setStatus($('profile-status'), 'GET /profile_posts returned ' + items.length + ' post(s).', items.length ? 'ok' : 'warn');
+        renderCards($('profile-posts'), items, {});
+        $('profile-draft').classList.remove('hidden');
+      } catch (e) {
+        notePermFailure('threads_profile_discovery', e);
+        setStatus($('profile-status'), 'Recent posts failed: ' + e.message, 'err');
+      }
+    });
+
+    async function loadMentions() {
+      if (!state.token) {
+        setStatus($('mentions-status'), 'No access token.', 'err');
+        return;
+      }
+      setStatus($('mentions-status'), 'Calling GET /v1.0/me/mentions?fields=id,username,text,timestamp,permalink …', 'warn');
+      $('mentions-results').innerHTML = '';
+      try {
+        var data = await apiCall('GET', '/me/mentions', { fields: 'id,username,text,timestamp,permalink' });
+        var items = data.data || [];
+        grantPerm('threads_manage_mentions', 'Granted — mentions read');
+        var empty = 'No mentions returned. Before Advanced Access, only mentions from a Threads tester on this app are included.';
+        setStatus($('mentions-status'), items.length ? ('GET /me/mentions returned ' + items.length + ' post(s).') : empty, items.length ? 'ok' : 'warn');
+        renderCards($('mentions-results'), items, { draft: true });
+      } catch (e) {
+        notePermFailure('threads_manage_mentions', e);
+        setStatus($('mentions-status'), 'Mentions failed: ' + e.message, 'err');
+      }
+    }
+    $('btn-mentions').addEventListener('click', loadMentions);
+
+    async function loadMyPosts() {
+      if (!state.token) {
+        setStatus($('posts-status'), 'No access token.', 'err');
+        return;
+      }
+      setStatus($('posts-status'), 'Calling GET /v1.0/me/threads …', 'warn');
+      $('posts-results').innerHTML = '';
+      try {
+        var data = await apiCall('GET', '/me/threads', {
+          fields: 'id,media_type,permalink,username,text,timestamp',
+          limit: '10'
+        });
+        var items = data.data || [];
+        setStatus($('posts-status'), items.length ? ('GET /me/threads returned ' + items.length + ' post(s).') : 'No posts returned for this account.', items.length ? 'ok' : 'warn');
+        renderCards($('posts-results'), items, { delete: true });
+      } catch (e) {
+        setStatus($('posts-status'), 'My posts failed: ' + e.message, 'err');
+      }
+    }
+    $('btn-my-posts').addEventListener('click', loadMyPosts);
+
+    var deleteResolver = null;
+    function closeDeleteModal(value) {
+      $('delete-modal').classList.add('hidden');
+      $('delete-modal').hidden = true;
+      if (deleteResolver) {
+        var done = deleteResolver;
+        deleteResolver = null;
+        done(value);
+      }
+    }
+    function askDelete(item) {
+      var text = (item.text || item.caption || '').trim() || '(no text)';
+      if (text.length > 280) text = text.slice(0, 280) + '…';
+      var user = item.username || (state.me && state.me.username) || '';
+      $('delete-meta').textContent = (user ? '@' + user : 'Post') + (item.timestamp ? ' · ' + item.timestamp : '') + (item.id ? ' · id ' + item.id : '');
+      $('delete-which').textContent = text;
+      $('delete-modal').hidden = false;
+      $('delete-modal').classList.remove('hidden');
+      $('delete-cancel').focus();
+      return new Promise(function (resolve) { deleteResolver = resolve; });
+    }
+    $('delete-cancel').addEventListener('click', function () { closeDeleteModal(false); });
+    $('delete-confirm').addEventListener('click', function () { closeDeleteModal(true); });
+    $('delete-modal').addEventListener('click', function (e) {
+      if (e.target === $('delete-modal')) closeDeleteModal(false);
+    });
+
+    async function deletePost(item, el) {
+      if (!item || !item.id || state.deleting) return;
+      if (!/^\d+$/.test(String(item.id))) {
+        setStatus($('posts-status'), 'This post id cannot be deleted from the page.', 'err');
+        return;
+      }
+      var ok = await askDelete(item);
+      if (!ok) return;
+      if (!apiBase()) {
+        setStatus($('posts-status'), 'Delete needs the API base. graph.threads.net rejects the browser CORS preflight for DELETE, so this page does not send the token until a backend proxy is set.', 'err');
+        return;
+      }
+      state.deleting = true;
+      setStatus($('posts-status'), 'Calling DELETE /v1.0/' + item.id + ' …', 'warn');
+      try {
+        var data = await apiCall('DELETE', '/' + encodeURIComponent(item.id), {});
+        grantPerm('threads_delete', 'Granted — delete succeeded');
+        var success = data && data.success === true ? 'true' : String(data && data.success);
+        var deletedId = data && data.deleted_id != null ? data.deleted_id : item.id;
+        setStatus($('posts-status'), 'success: ' + success + '\ndeleted_id: ' + deletedId, data && data.success ? 'ok' : 'warn');
+        if (data && data.success && el && el.parentNode) el.parentNode.removeChild(el);
+      } catch (e) {
+        notePermFailure('threads_delete', e);
+        setStatus($('posts-status'), 'Delete failed: ' + e.message, 'err');
+      } finally {
+        state.deleting = false;
+      }
+    }
 
     readQuery();
   })();
